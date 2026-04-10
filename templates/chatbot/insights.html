@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Chatbot Insights{% endblock %}
+
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>📊 Chatbot Insights</h2>
+        <p>Analyse how students are using the Campus Assistant and identify gaps</p>
+    </div>
+    <a href="{% url 'chatbot:chat' %}" class="btn btn-secondary btn-sm">← Back to Chat</a>
+</div>
+
+<!-- Summary Stats -->
+<div class="grid grid-3 mb-2">
+    <div class="stat-card">
+        <div class="stat-icon">💬</div>
+        <div class="stat-value">{{ total_chats }}</div>
+        <div class="stat-label">Total Interactions with Feedback</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👍</div>
+        <div class="stat-value" style="color:var(--success);">{{ helpful_count }}</div>
+        <div class="stat-label">Helpful Responses</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value" style="color:{% if satisfaction >= 70 %}var(--success){% elif satisfaction >= 50 %}var(--warning){% else %}var(--danger){% endif %};">{{ satisfaction }}%</div>
+        <div class="stat-label">Satisfaction Rate</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+
+    <!-- Top Asked Modules -->
+    <div class="card">
+        <div class="card-title">🔥 Top Asked Topics</div>
+        {% if top_modules %}
+        {% for item in top_modules %}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:0.88rem; font-weight:500; text-transform:capitalize;">{{ item.faq_entry__module }}</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="progress-bar-wrap" style="width:120px;">
+                    <div class="progress-bar success" style="width:{{ item.count | floatformat:0 }}0%;"></div>
+                </div>
+                <span class="badge badge-info">{{ item.count }}</span>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted" style="text-align:center; padding:20px;">No data yet — users haven't given feedback.</p>
+        {% endif %}
+    </div>
+
+    <!-- Low Confidence Interactions -->
+    <div class="card">
+        <div class="card-title">🔍 Low Confidence Interactions <span class="badge badge-warning" style="font-size:0.65rem;">Needs Improvement</span></div>
+        {% if low_conf %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>User Question</th><th>Confidence</th><th>Time</th></tr>
+                </thead>
+                <tbody>
+                    {% for fb in low_conf %}
+                    <tr>
+                        <td style="max-width:260px; word-break:break-word;">{{ fb.user_input }}</td>
+                        <td><span class="badge badge-danger">{{ fb.confidence|floatformat:0 }}%</span></td>
+                        <td style="font-size:0.78rem; color:var(--text-secondary);">{{ fb.timestamp|date:"d M, H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted mt-1" style="font-size:0.78rem;">💡 Tip: Add FAQ entries in <a href="/admin/chatbot/faqentry/add/" style="color:var(--accent-2);">Django Admin → Chatbot → FAQ Entries</a> to fill these gaps.</p>
+        {% else %}
+        <p class="text-muted" style="text-align:center; padding:20px;">🎉 No low-confidence interactions recorded.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Disliked Responses -->
+<div class="card mt-2">
+    <div class="card-title">👎 Disliked Responses <span class="badge badge-danger" style="font-size:0.65rem;">Action Required</span></div>
+    {% if disliked %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>User</th><th>Question Asked</th><th>Bot Answer (truncated)</th><th>Confidence</th><th>Time</th></tr>
+            </thead>
+            <tbody>
+                {% for fb in disliked %}
+                <tr>
+                    <td><span class="badge badge-purple">{{ fb.user.username }}</span></td>
+                    <td style="max-width:200px; word-break:break-word; font-size:0.85rem;">{{ fb.user_input }}</td>
+                    <td style="max-width:240px; word-break:break-word; font-size:0.82rem; color:var(--text-secondary);">{{ fb.bot_response|striptags|truncatechars:100 }}</td>
+                    <td><span class="badge {% if fb.confidence < 0.4 %}badge-danger{% else %}badge-warning{% endif %}">{{ fb.confidence|floatformat:0 }}%</span></td>
+                    <td style="font-size:0.78rem; color:var(--text-secondary);">{{ fb.timestamp|date:"d M, H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted" style="text-align:center; padding:20px;">🎉 No disliked responses yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -46,7 +46,7 @@
                     </form>
                 </div>
             </div>
-            <p class="mt-1">{{ i.interest_description|truncatechars:120 }}</p>
+            <p class="mt-1" style="white-space: pre-wrap;">{{ i.interest_description }}</p>
             <p class="text-muted mt-1" style="font-size:0.75rem;">{{ i.created_at|date:"d M Y" }}</p>
 
             {% if i.requests.exists %}

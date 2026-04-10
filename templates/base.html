@@ -33,9 +33,13 @@
       <a href="{% url 'partnerfi:search' %}" {% if 'partnerfi' in request.path %}class="active"{% endif %}>
         <span class="icon">🤝</span> Partner Finder
       </a>
-      <a href="{% url 'attendance:dashboard' %}" {% if 'attendance' in request.path %}class="active"{% endif %}>
+      <a href="{% url 'attendance:dashboard' %}" {% if 'attendance' in request.path and 'risk' not in request.path %}class="active"{% endif %}>
         <span class="icon">✅</span> Attendance
       </a>
+      <a href="{% url 'attendance:risk_dashboard' %}" {% if 'attendance/risk' in request.path %}class="active"{% endif %}>
+        <span class="icon">📊</span> Risk Dashboard
+      </a>
+
 
       <div class="sidebar-section">Campus Services</div>
       <a href="{% url 'wellness:submit' %}" {% if 'wellness' in request.path %}class="active"{% endif %}>
@@ -52,9 +56,14 @@
       </a>
 
       <div class="sidebar-section">Help</div>
-      <a href="{% url 'chatbot:chat' %}" {% if 'chatbot' in request.path %}class="active"{% endif %}>
+      <a href="{% url 'chatbot:chat' %}" {% if 'chatbot' in request.path and 'insights' not in request.path %}class="active"{% endif %}>
         <span class="icon">🤖</span> Campus Assistant
       </a>
+      {% if user.role == 'teacher' or user.role == 'admin' %}
+      <a href="{% url 'chatbot:insights' %}" {% if 'chatbot/insights' in request.path %}class="active"{% endif %}>
+        <span class="icon">💡</span> Bot Insights
+      </a>
+      {% endif %}
     </nav>
 
     <div class="sidebar-footer">

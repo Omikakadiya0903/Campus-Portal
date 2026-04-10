@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Risk Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>📊 {% if user.role == 'teacher' or user.role == 'admin' %}Attendance Risk Dashboard{% else %}My Attendance Risk Analysis{% endif %}</h2>
+        <p>{% if user.role == 'teacher' or user.role == 'admin' %}Cross-student attendance analytics — identify at-risk students across all courses{% else %}Your personal attendance risk breakdown across all your courses{% endif %}</p>
+    </div>
+    <a href="{% url 'attendance:dashboard' %}" class="btn btn-secondary btn-sm">← My Attendance</a>
+</div>
+
+<!-- Summary Stats -->
+<div class="grid grid-4 mb-2">
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Students Tracked</div>
+    </div>
+    <div class="stat-card" style="border-top-color: var(--danger);">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-value" style="color:var(--danger);">{{ critical_count }}</div>
+        <div class="stat-label">Critical Risk (&lt;60%)</div>
+    </div>
+    <div class="stat-card" style="border-top-color: var(--warning);">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value" style="color:var(--warning);">{{ warning_count }}</div>
+        <div class="stat-label">At Risk (60–74%)</div>
+    </div>
+    <div class="stat-card" style="border-top-color: var(--success);">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" style="color:var(--success);">{{ avg_attendance }}%</div>
+        <div class="stat-label">Average Attendance</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+
+    <!-- Day-of-Week Absenteeism Chart -->
+    <div class="card">
+        <div class="card-title">📅 Absenteeism by Day of Week</div>
+        {% if day_data %}
+        <div class="bar-chart" style="height: 160px; align-items:flex-end;">
+            {% for d in day_data %}
+            <div class="bar-col">
+                <div class="bar-val" style="color:{% if d.pct > 40 %}var(--danger){% elif d.pct > 20 %}var(--warning){% else %}var(--success){% endif %};">
+                    {{ d.absent }}
+                </div>
+                <div class="bar" style="height:{% if max_day_pct > 0 %}{% widthratio d.pct max_day_pct 140 %}{% else %}0{% endif %}px;
+                    background:{% if d.pct > 40 %}var(--danger){% elif d.pct > 20 %}var(--warning){% else %}var(--success){% endif %}; border-radius:6px 6px 0 0;"></div>
+                <div class="bar-label">{{ d.day }}<br><span style="font-size:0.65rem; opacity:0.7;">{{ d.pct }}%</span></div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="text-muted mt-1" style="font-size:0.78rem;">Bars show absence count per day. Percentage is absenteeism rate that day.</p>
+        {% else %}
+        <p class="text-muted" style="text-align:center; padding:30px;">No attendance data yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Top 5 Most At-Risk Student-Course pairs -->
+    <div class="card">
+        <div class="card-title">🚨 Most At-Risk Student–Course Pairs</div>
+        {% if risk_rows %}
+        {% for row in risk_rows|slice:":8" %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+            <div>
+                <div style="font-size:0.85rem; font-weight:600;">{{ row.student.get_full_name|default:row.student.username }}</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary);">{{ row.course }}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                {% if row.already_at_risk %}
+                <span style="font-size:0.72rem; color:var(--danger);">⚠ Already at risk</span>
+                {% else %}
+                <span style="font-size:0.72rem; color:var(--text-secondary);">Can miss {{ row.safe_misses }} more</span>
+                {% endif %}
+                <span class="badge {% if row.risk_level == 'critical' %}badge-danger{% elif row.risk_level == 'warning' %}badge-warning{% else %}badge-success{% endif %}">
+                    {{ row.pct }}%
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted" style="text-align:center; padding:30px;">No data yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Student × Course Heatmap -->
+{% if heatmap_rows and all_courses %}
+<div class="card mt-2">
+    <div class="card-title">🗺️ Student × Course Attendance Heatmap
+        <span class="badge badge-info" style="font-size:0.65rem; margin-left:6px;">First 20 students</span>
+    </div>
+    <div style="display:flex; gap:12px; margin-bottom:10px; font-size:0.75rem;">
+        <span><span class="heatmap-cell risk-safe" style="display:inline-block;"></span> Safe (≥ Min Reqd)</span>
+        <span><span class="heatmap-cell risk-warning" style="display:inline-block;"></span> Warning (&lt; Min Reqd)</span>
+        <span><span class="heatmap-cell risk-critical" style="display:inline-block;"></span> Critical Range</span>
+        <span><span class="heatmap-cell risk-na" style="display:inline-block;"></span> No data</span>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="heatmap-table">
+            <thead>
+                <tr>
+                    <th style="text-align:left; font-size:0.72rem; padding:6px 10px; min-width:140px;">Student</th>
+                    {% for course in all_courses %}
+                    <th style="font-size:0.68rem; padding:4px 6px; text-align:center; max-width:80px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="{{ course }}">
+                        {{ course|truncatechars:12 }}
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in heatmap_rows %}
+                <tr>
+                    <td style="font-size:0.8rem; font-weight:500; padding:4px 10px; white-space:nowrap;">
+                        {{ row.student.get_full_name|default:row.student.username }}
+                    </td>
+                    {% for cell in row.cells %}
+                    <td style="padding:3px 4px; text-align:center;">
+                        <div class="heatmap-cell risk-{{ cell.risk_level }}"
+                             title="{% if cell.pct != None %}{{ cell.course }}: {{ cell.pct }}%{% else %}No data{% endif %}">
+                            <span class="heatmap-tooltip">
+                                {% if cell.pct != None %}{{ cell.pct }}%{% else %}—{% endif %}
+                            </span>
+                        </div>
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Full Risk Table -->
+<div class="card mt-2">
+    <div class="card-title">📋 Full Risk Table
+        <span class="badge badge-purple" style="font-size:0.65rem; margin-left:6px;">{{ risk_rows|length }} records</span>
+    </div>
+    {% if risk_rows %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Total</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Min %</th>
+                    <th>Attendance %</th>
+                    <th>Can Miss</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in risk_rows %}
+                <tr>
+                    <td style="font-weight:500;">{{ row.student.get_full_name|default:row.student.username }}</td>
+                    <td>{{ row.course }}</td>
+                    <td>{{ row.total }}</td>
+                    <td style="color:var(--success);">{{ row.present }}</td>
+                    <td style="color:var(--danger);">{{ row.absent }}</td>
+                    <td style="font-weight:600; color:var(--text-secondary);">{{ row.min_pct }}%</td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div class="progress-bar-wrap" style="width:80px; height:6px;">
+                                <div class="progress-bar {% if row.risk_level == 'safe' %}success{% elif row.risk_level == 'critical' %}danger{% else %}warning{% endif %}"
+                                     style="width:{{ row.pct }}%;"></div>
+                            </div>
+                            <span style="font-weight:600; font-size:0.85rem;">{{ row.pct }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if row.already_at_risk %}
+                        <span style="color:var(--danger); font-size:0.8rem; font-weight:600;">❌ Already at risk</span>
+                        {% else %}
+                        <span style="color:var(--text-secondary); font-size:0.82rem;">{{ row.safe_misses }} class{{ row.safe_misses|pluralize }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if row.risk_level == 'critical' %}badge-danger{% elif row.risk_level == 'warning' %}badge-warning{% else %}badge-success{% endif %}">
+                            {{ row.risk_level }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:40px;">
+        <div style="font-size:3rem;">📭</div>
+        <p class="text-muted mt-1">No attendance records found. Students need to log their attendance first.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

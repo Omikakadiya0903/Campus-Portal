@@ -1,24 +1,43 @@
 {% extends 'base.html' %}
 {% block title %}Campus Assistant{% endblock %}
+
 {% block content %}
-<div class="page-header">
-    <h2>🤖 Campus Assistant</h2>
-    <p>Ask me anything about campus services and platform features</p>
+<div class="page-header flex-between">
+    <div>
+        <h2>🤖 Campus Assistant</h2>
+        <p>Powered by TF-IDF semantic search — ask anything about campus services</p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge badge-purple" style="font-size:0.7rem;">🧠 NLP Engine Active</span>
+        {% if user.role in "teacher admin" %}
+        <a href="{% url 'chatbot:insights' %}" class="btn btn-secondary btn-sm">📊 Insights</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Reply Chips -->
+<div class="quick-chips" id="quickChips">
+    <span class="chip" onclick="sendQuick('help')">💡 Help</span>
+    <span class="chip" onclick="sendQuick('how do I check my attendance')">✅ Attendance</span>
+    <span class="chip" onclick="sendQuick('how do I book a counselling session')">🧠 Wellness</span>
+    <span class="chip" onclick="sendQuick('where can I find previous year question papers')">📄 PYQs</span>
+    <span class="chip" onclick="sendQuick('how do I find a project partner')">🤝 Partner Finder</span>
+    <span class="chip" onclick="sendQuick('how do I book a guest room')">🏨 Guest Rooms</span>
 </div>
 
 <div class="chat-container">
     <div class="chat-messages" id="chatMessages">
         <div class="chat-msg bot">
-            👋 Hello, <strong>{{ user.first_name|default:user.username }}</strong>! I'm your Campus Assistant.<br>
-            I can help you with: <em>Wellness, PYQs, Attendance, Buggy, Guest Rooms, Canteen, Discussions, Partner
-                Finder, Projects</em>.<br>
-            Type <code>help</code> for a full list of topics!
+            👋 Hello, <strong>{{ user.first_name|default:user.username }}</strong>! I'm your Campus Assistant, now powered by <em>semantic NLP</em> — I understand meaning, not just keywords.<br>
+            Ask me anything, or tap a quick reply above!
             <div class="msg-time">Now</div>
         </div>
     </div>
     <div class="chat-input-bar">
-        <input type="text" id="chatInput" placeholder="Ask me anything about the campus portal..." autocomplete="off">
-        <button class="btn btn-primary" id="sendBtn">Send</button>
+        <input type="text" id="chatInput" placeholder="Ask me anything about the campus portal..." autocomplete="off" id="chatInputField">
+        <button class="btn btn-primary" id="sendBtn">
+            <span id="sendBtnText">Send</span>
+        </button>
     </div>
 </div>
 {% endblock %}
@@ -27,25 +46,70 @@
 <script>
     const csrfToken = '{{ csrf_token }}';
     const apiUrl = '/chatbot/api/';
-    const messages = document.getElementById('chatMessages');
+    const feedbackUrl = '/chatbot/feedback/';
+    const messagesEl = document.getElementById('chatMessages');
     const input = document.getElementById('chatInput');
-    const btn = document.getElementById('sendBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const sendBtnText = document.getElementById('sendBtnText');
 
-    function addMsg(text, type) {
+    // Track last message for feedback
+    let lastMsgData = null;
+
+    function getTime() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addMsg(html, type, meta = null) {
         const div = document.createElement('div');
         div.className = 'chat-msg ' + type;
-        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        div.innerHTML = text + `<div class="msg-time">${now}</div>`;
-        messages.appendChild(div);
-        messages.scrollTop = messages.scrollHeight;
+
+        let inner = html + `<div class="msg-time">${getTime()}</div>`;
+
+        // Confidence bar + feedback (only for bot messages with meta)
+        if (type === 'bot' && meta) {
+            const confPct = meta.confidence;
+            const confColor = confPct >= 70 ? 'var(--success)' : confPct >= 40 ? 'var(--warning)' : 'var(--danger)';
+            inner += `
+                <div class="conf-row">
+                    <span class="conf-label">Confidence</span>
+                    <div class="conf-bar-wrap">
+                        <div class="conf-bar" style="width:${confPct}%; background:${confColor};"></div>
+                    </div>
+                    <span class="conf-pct" style="color:${confColor};">${confPct}%</span>
+                </div>
+                <div class="feedback-row" data-faq="${meta.faq_id || ''}" data-input="${encodeURIComponent(meta.user_input)}" data-response="${encodeURIComponent(meta.response)}" data-conf="${confPct}">
+                    <span class="feedback-label">Was this helpful?</span>
+                    <button class="feedback-btn thumb-up" onclick="sendFeedback(this, true)">👍</button>
+                    <button class="feedback-btn thumb-down" onclick="sendFeedback(this, false)">👎</button>
+                </div>`;
+        }
+
+        div.innerHTML = inner;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+    }
+
+    function addTyping() {
+        const div = document.createElement('div');
+        div.className = 'chat-msg bot typing-indicator';
+        div.id = 'typingDot';
+        div.innerHTML = '<span></span><span></span><span></span>';
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
     }
 
     async function sendMessage() {
         const text = input.value.trim();
         if (!text) return;
+
         addMsg(text, 'user');
         input.value = '';
-        btn.disabled = true;
+        sendBtn.disabled = true;
+        sendBtnText.textContent = '...';
+
+        const typing = addTyping();
 
         try {
             const res = await fetch(apiUrl, {
@@ -54,15 +118,58 @@
                 body: JSON.stringify({ message: text })
             });
             const data = await res.json();
-            addMsg(data.response, 'bot');
+            typing.remove();
+
+            lastMsgData = { ...data, user_input: text };
+            addMsg(data.response, 'bot', { ...data, user_input: text });
+
+            // Hide quick chips after first real interaction
+            document.getElementById('quickChips').style.display = 'none';
         } catch (e) {
+            typing.remove();
             addMsg('Sorry, something went wrong. Please try again.', 'bot');
         }
-        btn.disabled = false;
+
+        sendBtn.disabled = false;
+        sendBtnText.textContent = 'Send';
         input.focus();
     }
 
-    btn.addEventListener('click', sendMessage);
+    async function sendFeedback(btn, helpful) {
+        const row = btn.closest('.feedback-row');
+        const faqId = row.dataset.faq || null;
+        const userInput = decodeURIComponent(row.dataset.input);
+        const botResponse = decodeURIComponent(row.dataset.response);
+        const confidence = parseFloat(row.dataset.conf);
+
+        // Optimistic UI
+        row.innerHTML = helpful
+            ? '<span style="color:var(--success); font-size:0.8rem;">👍 Thanks for the feedback!</span>'
+            : '<span style="color:var(--danger); font-size:0.8rem;">👎 Thanks — we\'ll improve this answer.</span>';
+
+        try {
+            await fetch(feedbackUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify({
+                    faq_id: faqId ? parseInt(faqId) : null,
+                    user_input: userInput,
+                    bot_response: botResponse,
+                    confidence: confidence,
+                    helpful: helpful,
+                })
+            });
+        } catch (e) {
+            // silent — feedback is non-critical
+        }
+    }
+
+    function sendQuick(text) {
+        input.value = text;
+        sendMessage();
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
 </script>
 {% endblock %}
