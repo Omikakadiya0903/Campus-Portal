@@ -41,7 +41,7 @@ def search_partners(request):
 @login_required
 def edit_interest(request, pk):
     interest = get_object_or_404(ProjectInterest, pk=pk)
-    if interest.student != request.user and not request.user.is_superuser:
+    if interest.student != request.user and not request.user.is_superuser and request.user.role not in ('admin', 'teacher'):
         messages.error(request, 'Permission denied.')
         return redirect('partnerfi:post')
     
@@ -56,7 +56,7 @@ def edit_interest(request, pk):
 @login_required
 def delete_interest(request, pk):
     interest = get_object_or_404(ProjectInterest, pk=pk)
-    if interest.student == request.user or request.user.is_superuser:
+    if interest.student == request.user or request.user.is_superuser or request.user.role in ('admin', 'teacher'):
         interest.delete()
         messages.success(request, '✅ Interest deleted.')
     else:
@@ -66,7 +66,7 @@ def delete_interest(request, pk):
 @login_required
 def toggle_status(request, pk):
     interest = get_object_or_404(ProjectInterest, pk=pk)
-    if interest.student == request.user or request.user.is_superuser:
+    if interest.student == request.user or request.user.is_superuser or request.user.role in ('admin', 'teacher'):
         interest.is_closed = not interest.is_closed
         interest.save()
         status_text = "Closed" if interest.is_closed else "Open"

@@ -8,7 +8,7 @@
         <p class="text-muted" style="font-size:0.82rem;">Posted by <strong>{{ post.student.get_full_name|default:post.student.username }}</strong> on {{ post.created_at|date:"d M Y, H:i" }}</p>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
-        {% if post.student == request.user or request.user.is_superuser %}
+        {% if post.student == request.user or request.user.is_superuser or request.user.role == 'admin' or request.user.role == 'teacher' %}
         <a href="{% url 'helpgroup:edit' post.pk %}" class="btn btn-secondary btn-xs">Edit</a>
         <form method="post" action="{% url 'helpgroup:delete' post.pk %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this post?');">
             {% csrf_token %}
@@ -29,7 +29,7 @@
     <div class="reply-box mb-1">
         <div class="flex-between">
             <div class="reply-author">{{ reply.student.get_full_name|default:reply.student.username }} · {{ reply.created_at|date:"d M Y, H:i" }}</div>
-            {% if reply.student == request.user or request.user.is_superuser %}
+            {% if reply.student == request.user or request.user.is_superuser or request.user.role == 'admin' or request.user.role == 'teacher' %}
             <div style="display:flex; gap:5px;">
                 <a href="{% url 'helpgroup:edit_reply' reply.pk %}" class="btn btn-secondary btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">Edit</a>
                 <form method="post" action="{% url 'helpgroup:delete_reply' reply.pk %}" style="display:inline;" onsubmit="return confirm('Delete reply?');">

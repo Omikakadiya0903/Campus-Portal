@@ -6,7 +6,8 @@ from .models import DiscussionPost, Reply
 @login_required
 def post_list(request):
     course_filter = request.GET.get('course', '')
-    qs = DiscussionPost.objects.all().order_by('-created_at')
+    from django.db.models import Count
+    qs = DiscussionPost.objects.annotate(reply_count=Count('replies')).order_by('-created_at')
     if course_filter:
         qs = qs.filter(course__icontains=course_filter)
     courses = DiscussionPost.objects.values_list('course', flat=True).distinct()
@@ -37,7 +38,7 @@ def post_detail(request, pk):
 @login_required
 def edit_post(request, pk):
     post = get_object_or_404(DiscussionPost, pk=pk)
-    if post.student != request.user and not request.user.is_superuser:
+    if post.student != request.user and not request.user.is_superuser and request.user.role not in ('admin', 'teacher'):
         messages.error(request, 'You do not have permission to edit this post.')
         return redirect('helpgroup:detail', pk=pk)
     
@@ -53,7 +54,7 @@ def edit_post(request, pk):
 @login_required
 def delete_post(request, pk):
     post = get_object_or_404(DiscussionPost, pk=pk)
-    if post.student == request.user or request.user.is_superuser:
+    if post.student == request.user or request.user.is_superuser or request.user.role in ('admin', 'teacher'):
         post.delete()
         messages.success(request, '✅ Post deleted.')
     else:
@@ -63,7 +64,7 @@ def delete_post(request, pk):
 @login_required
 def edit_reply(request, pk):
     reply = get_object_or_404(Reply, pk=pk)
-    if reply.student != request.user and not request.user.is_superuser:
+    if reply.student != request.user and not request.user.is_superuser and request.user.role not in ('admin', 'teacher'):
         messages.error(request, 'You do not have permission to edit this reply.')
         return redirect('helpgroup:detail', pk=reply.post.pk)
     
@@ -78,7 +79,7 @@ def edit_reply(request, pk):
 def delete_reply(request, pk):
     reply = get_object_or_404(Reply, pk=pk)
     post_pk = reply.post.pk
-    if reply.student == request.user or request.user.is_superuser:
+    if reply.student == request.user or request.user.is_superuser or request.user.role in ('admin', 'teacher'):
         reply.delete()
         messages.success(request, '✅ Reply deleted.')
     else:

@@ -38,7 +38,7 @@ def project_detail(request, pk):
 @login_required
 def edit_project(request, pk):
     project = get_object_or_404(Project, pk=pk)
-    if project.uploaded_by != request.user and not request.user.is_superuser:
+    if project.uploaded_by != request.user and not request.user.is_superuser and request.user.role not in ('admin', 'teacher'):
         messages.error(request, 'Permission denied.')
         return redirect('projectext:detail', pk=pk)
     
@@ -59,7 +59,7 @@ def edit_project(request, pk):
 @login_required
 def delete_project(request, pk):
     project = get_object_or_404(Project, pk=pk)
-    if project.uploaded_by == request.user or request.user.is_superuser:
+    if project.uploaded_by == request.user or request.user.is_superuser or request.user.role in ('admin', 'teacher'):
         project.delete()
         messages.success(request, '✅ Project deleted.')
     else:

@@ -92,5 +92,15 @@
   </main>
 
   {% block extra_js %}{% endblock %}
+  <script>
+    // Set today as default value and min for all empty date inputs
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('input[type="date"]').forEach(function(el) {
+      el.setAttribute('min', today);
+      if (!el.value) {
+        el.value = today;
+      }
+    });
+  </script>
 </body>
 </html>

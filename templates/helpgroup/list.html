@@ -29,7 +29,7 @@
     <div class="flex-between mt-1">
         <span class="text-muted" style="font-size:0.78rem;">by {{ post.student.get_full_name|default:post.student.username }}</span>
         <div class="flex-center gap-1">
-            <span class="badge badge-info">{{ post.replies.count }} replies</span>
+            <span class="badge badge-info">{{ post.reply_count }} replies</span>
             <a href="{% url 'helpgroup:detail' post.pk %}" class="btn btn-secondary btn-xs">View →</a>
         </div>
     </div>

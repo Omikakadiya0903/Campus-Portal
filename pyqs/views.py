@@ -56,7 +56,7 @@ def paper_list(request):
 @login_required
 def edit_paper(request, pk):
     paper = get_object_or_404(QuestionPaper, pk=pk)
-    if paper.uploaded_by != request.user and not request.user.is_superuser:
+    if paper.uploaded_by != request.user and not request.user.is_superuser and request.user.role not in ('admin', 'teacher'):
         messages.error(request, 'Permission denied.')
         return redirect('pyqs:list')
     
@@ -76,7 +76,7 @@ def edit_paper(request, pk):
 @login_required
 def delete_paper(request, pk):
     paper = get_object_or_404(QuestionPaper, pk=pk)
-    if paper.uploaded_by == request.user or request.user.is_superuser:
+    if paper.uploaded_by == request.user or request.user.is_superuser or request.user.role in ('admin', 'teacher'):
         paper.delete()
         messages.success(request, '✅ Question paper deleted.')
     else:

@@ -67,7 +67,7 @@
                     <td>
                         <div style="display:flex; gap:5px; align-items:center;">
                             <a href="{{ paper.file.url }}" class="btn btn-primary btn-xs" download>⬇ Download</a>
-                            {% if paper.uploaded_by == request.user or request.user.is_superuser %}
+                            {% if paper.uploaded_by == request.user or request.user.is_superuser or request.user.role == 'admin' or request.user.role == 'teacher' %}
                             <a href="{% url 'pyqs:edit' paper.pk %}" class="btn btn-secondary btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">Edit</a>
                             <form method="post" action="{% url 'pyqs:delete' paper.pk %}" style="display:inline;" onsubmit="return confirm('Delete this question paper?');">
                                 {% csrf_token %}

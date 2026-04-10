@@ -1,9 +1,14 @@
 {% extends 'base.html' %}
 {% block title %}Campus Canteens{% endblock %}
 {% block content %}
-<div class="page-header">
-    <h2>🍔 Campus Canteens</h2>
-    <p>Explore all campus dining options and share your feedback</p>
+<div class="page-header flex-between">
+    <div>
+        <h2>🍔 Campus Canteens</h2>
+        <p>Explore all campus dining options and share your feedback</p>
+    </div>
+    {% if request.user.role == 'admin' or request.user.role == 'teacher' or request.user.is_superuser %}
+    <a href="{% url 'canteen:add' %}" class="btn btn-primary">+ Add Canteen</a>
+    {% endif %}
 </div>
 
 {% if canteens %}
@@ -26,15 +31,14 @@
             {% if canteen.avg_rating %}
             <div class="stars">
                 {% with avg=canteen.avg_rating|floatformat:0 %}
-                {% for i in "12345" %}{% if forloop.counter <= avg|add:"0" %}⭐{% endif %}{% endfor %} {% endwith %}
-                    <span style="font-size:0.75rem; color:var(--text-secondary);">({{ canteen.avg_rating|floatformat:1
-                    }})</span>
+                {% for i in "12345" %}{% if forloop.counter <= avg|add:"0" %}⭐{% endif %}{% endfor %}
+                <span style="font-size:0.75rem; color:var(--text-secondary);">({{ canteen.avg_rating|floatformat:1 }})</span>
+                {% endwith %}
             </div>
             {% else %}
             <span class="text-muted" style="font-size:0.8rem;">No ratings yet</span>
             {% endif %}
-            <a href="{% url 'canteen:detail' canteen.pk %}" class="btn btn-primary btn-sm btn-block mt-1">View Details &
-                Rate</a>
+            <a href="{% url 'canteen:detail' canteen.pk %}" class="btn btn-primary btn-sm btn-block mt-1">View Details &amp; Rate</a>
         </div>
     </div>
     {% endfor %}

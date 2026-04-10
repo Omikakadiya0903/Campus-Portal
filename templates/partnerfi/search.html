@@ -42,6 +42,21 @@
         <div class="mt-1">
             {% if interest.student == request.user %}
                 <a href="{% url 'partnerfi:post' %}" class="btn btn-secondary btn-block">✏️ Manage Your Post</a>
+            {% elif request.user.role == 'admin' or request.user.role == 'teacher' or request.user.is_superuser %}
+                <div style="display:flex; gap:5px;">
+                    <form method="post" action="{% url 'partnerfi:delete' interest.pk %}" style="flex:1;" onsubmit="return confirm('ADMIN: Delete this post?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-block">🗑️ Delete (Admin)</button>
+                    </form>
+                    {% if interest.my_req_status == 'accepted' %}
+                        <a href="mailto:{{ interest.student.email }}" class="btn btn-secondary" style="flex:1;">📧 {{ interest.student.email }}</a>
+                    {% else %}
+                        <form method="post" action="{% url 'partnerfi:send_request' interest.pk %}" style="flex:1;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-block">🤝 Request</button>
+                        </form>
+                    {% endif %}
+                </div>
             {% elif interest.my_req_status == 'accepted' %}
                 <span class="badge badge-success mb-1" style="display:inline-block;">Partner Accepted! 🎉</span>
                 <a href="mailto:{{ interest.student.email }}" class="btn btn-secondary btn-block">📧 {{ interest.student.email }}</a>
