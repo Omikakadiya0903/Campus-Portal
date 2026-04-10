@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}New Discussion{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>💬 Create Discussion Thread</h2>
+    <p>Start a new academic discussion for your course</p>
+</div>
+<div class="card" style="max-width:600px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group"><label>Course</label><input type="text" name="course" placeholder="e.g. Data Structures"
+                required></div>
+        <div class="form-group"><label>Discussion Title</label><input type="text" name="title"
+                placeholder="What's your question or topic?" required></div>
+        <div class="form-group"><label>Message</label><textarea name="message"
+                placeholder="Describe your query or start the discussion..." required></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block">🚀 Post Discussion</button>
+    </form>
+</div>
+{% endblock %}

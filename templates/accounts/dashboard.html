@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – Campus Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>👋 Welcome, {{ user.first_name|default:user.username }}!</h2>
+    <p>{{ user.role|capfirst }} Dashboard &mdash; Campus Portal</p>
+</div>
+
+{% if user.role == 'student' %}
+<div class="grid grid-4 mb-2">
+    <div class="stat-card">
+        <div class="stat-icon">🧠</div>
+        <div class="stat-value">{{ my_queries }}</div>
+        <div class="stat-label">Wellness Queries</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ my_sessions }}</div>
+        <div class="stat-label">Counselling Sessions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">💬</div>
+        <div class="stat-value">{{ my_posts }}</div>
+        <div class="stat-label">Discussion Posts</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📄</div>
+        <div class="stat-value">{{ pyqs_count }}</div>
+        <div class="stat-label">PYQs Available</div>
+    </div>
+</div>
+
+{% if attendance_pct is not None %}
+<div class="card mb-2">
+    <div class="card-title">📊 Overall Attendance</div>
+    <div class="flex-between mb-1">
+        <span
+            style="font-size:2rem; font-weight:700; color:{% if attendance_pct >= 75 %}var(--success){% else %}var(--danger){% endif %}">
+            {{ attendance_pct }}%
+        </span>
+        {% if attendance_pct >= 75 %}
+        <span class="badge badge-success">Good</span>
+        {% else %}
+        <span class="badge badge-danger">Low – Risk</span>
+        {% endif %}
+    </div>
+    <div class="progress-bar-wrap">
+        <div class="progress-bar {% if attendance_pct < 75 %}danger{% endif %}" style="width:{{ attendance_pct }}%">
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-title">🚀 Quick Actions</div>
+    <div class="grid grid-3">
+        <a href="{% url 'wellness:submit' %}" class="btn btn-primary">🧠 Submit Wellness Query</a>
+        <a href="{% url 'pyqs:list' %}" class="btn btn-secondary">📄 Browse PYQs</a>
+        <a href="{% url 'helpgroup:list' %}" class="btn btn-secondary">💬 Peer Discussion</a>
+        <a href="{% url 'attendance:dashboard' %}" class="btn btn-secondary">✅ View Attendance</a>
+        <a href="{% url 'partnerfi:search' %}" class="btn btn-secondary">🤝 Find Project Partner</a>
+        <a href="{% url 'chatbot:chat' %}" class="btn btn-secondary">🤖 Campus Assistant</a>
+    </div>
+</div>
+
+{% else %}
+<div class="grid grid-4 mb-2">
+    <div class="stat-card">
+        <div class="stat-icon">🧠</div>
+        <div class="stat-value">{{ total_queries }}</div>
+        <div class="stat-label">Total Queries</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ pending_queries }}</div>
+        <div class="stat-label">Pending Queries</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ total_sessions }}</div>
+        <div class="stat-label">Sessions Booked</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Registered Students</div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-title">🛠 Admin Quick Links</div>
+    <div class="grid grid-3">
+        <a href="{% url 'wellness:counsellor_dashboard' %}" class="btn btn-primary">🧠 Wellness Dashboard</a>
+        <a href="{% url 'guestroom:admin_dashboard' %}" class="btn btn-secondary">🏨 Guest Room Requests</a>
+        <a href="/admin/" class="btn btn-secondary">⚙️ Django Admin</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

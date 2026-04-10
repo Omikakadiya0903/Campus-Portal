@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Campus Assistant{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>🤖 Campus Assistant</h2>
+    <p>Ask me anything about campus services and platform features</p>
+</div>
+
+<div class="chat-container">
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg bot">
+            👋 Hello, <strong>{{ user.first_name|default:user.username }}</strong>! I'm your Campus Assistant.<br>
+            I can help you with: <em>Wellness, PYQs, Attendance, Buggy, Guest Rooms, Canteen, Discussions, Partner
+                Finder, Projects</em>.<br>
+            Type <code>help</code> for a full list of topics!
+            <div class="msg-time">Now</div>
+        </div>
+    </div>
+    <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Ask me anything about the campus portal..." autocomplete="off">
+        <button class="btn btn-primary" id="sendBtn">Send</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const csrfToken = '{{ csrf_token }}';
+    const apiUrl = '/chatbot/api/';
+    const messages = document.getElementById('chatMessages');
+    const input = document.getElementById('chatInput');
+    const btn = document.getElementById('sendBtn');
+
+    function addMsg(text, type) {
+        const div = document.createElement('div');
+        div.className = 'chat-msg ' + type;
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        div.innerHTML = text + `<div class="msg-time">${now}</div>`;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+        addMsg(text, 'user');
+        input.value = '';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify({ message: text })
+            });
+            const data = await res.json();
+            addMsg(data.response, 'bot');
+        } catch (e) {
+            addMsg('Sorry, something went wrong. Please try again.', 'bot');
+        }
+        btn.disabled = false;
+        input.focus();
+    }
+
+    btn.addEventListener('click', sendMessage);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+</script>
+{% endblock %}

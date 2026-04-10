@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Session History{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>📋 Session Tracking History</h2>
+        <p>All your past and upcoming counselling sessions</p>
+    </div>
+    <a href="{% url 'wellness:submit' %}" class="btn btn-primary">+ New Query</a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Preferred Date</th>
+                    <th>Time Slot</th>
+                    <th>Status</th>
+                    <th>Query</th>
+                    <th>Booked On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sessions %}
+                <tr>
+                    <td><strong>#{{ forloop.counter }}</strong></td>
+                    <td>{{ s.preferred_date }}</td>
+                    <td><span class="tag">{{ s.preferred_slot }}</span></td>
+                    <td><span
+                            class="badge {% if s.status == 'completed' %}badge-success{% elif s.status == 'confirmed' %}badge-info{% elif s.status == 'cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{
+                            s.status|capfirst }}</span></td>
+                    <td>{{ s.query.description|truncatechars:60|default:"—" }}</td>
+                    <td style="font-size:0.8rem;">{{ s.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-muted" style="text-align:center;">No counselling sessions yet. <a
+                            href="{% url 'wellness:submit' %}" style="color:var(--accent-2);">Submit a query</a> to get
+                        started.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

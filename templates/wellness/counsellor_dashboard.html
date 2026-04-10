@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Counsellor Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>🧠 Counsellor Admin Dashboard</h2>
+    <p>Manage wellness queries and counselling session requests</p>
+</div>
+
+<div class="grid grid-3 mb-2">
+    <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ queries.count }}</div>
+        <div class="stat-label">Total Queries</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ queries|length }}</div>
+        <div class="stat-label">Active Sessions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ sessions.count }}</div>
+        <div class="stat-label">Sessions Booked</div>
+    </div>
+</div>
+
+<div class="card mb-2">
+    <div class="card-title">Wellness Queries</div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Query</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Respond</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in queries %}
+                <tr>
+                    <td><strong>{{ q.student.get_full_name|default:q.student.username }}</strong><br><span
+                            class="text-muted" style="font-size:0.75rem;">{{ q.student.student_id }}</span></td>
+                    <td>{{ q.description|truncatechars:80 }}</td>
+                    <td><span
+                            class="badge {% if q.status == 'resolved' %}badge-success{% elif q.status == 'in_review' %}badge-warning{% else %}badge-info{% endif %}">{{
+                            q.status|capfirst }}</span></td>
+                    <td style="font-size:0.8rem;">{{ q.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="query_id" value="{{ q.pk }}">
+                            <select name="status"
+                                style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:6px;padding:4px 8px;font-size:0.8rem;margin-bottom:4px;display:block;">
+                                <option value="pending" {% if q.status=='pending' %}selected{% endif %}>Pending</option>
+                                <option value="in_review" {% if q.status=='in_review' %}selected{% endif %}>In Review
+                                </option>
+                                <option value="resolved" {% if q.status=='resolved' %}selected{% endif %}>Resolved
+                                </option>
+                            </select>
+                            <textarea name="counsellor_response" placeholder="Response..." rows="2"
+                                style="width:100%;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:6px;padding:6px;font-size:0.8rem;font-family:Inter,sans-serif;resize:none;">{{ q.counsellor_response }}</textarea>
+                            <button type="submit" class="btn btn-primary btn-xs mt-1">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align:center;" class="text-muted">No queries yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">📅 Counselling Session Requests</div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Date</th>
+                    <th>Slot</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sessions %}
+                <tr>
+                    <td>{{ s.student.get_full_name|default:s.student.username }}</td>
+                    <td>{{ s.preferred_date }}</td>
+                    <td><span class="tag">{{ s.preferred_slot }}</span></td>
+                    <td><span class="badge badge-purple">{{ s.status|capfirst }}</span></td>
+                    <td style="font-size:0.8rem;">{{ s.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-muted" style="text-align:center;">No sessions booked.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

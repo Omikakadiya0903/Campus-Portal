@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Upload Project{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>📤 Upload Project</h2>
+    <p>Contribute to the project repository for future students</p>
+</div>
+<div class="card" style="max-width:580px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group"><label>Project Title</label><input type="text" name="title"
+                placeholder="e.g. Smart Campus Navigation System" required></div>
+        <div class="form-group"><label>Subject</label><input type="text" name="subject"
+                placeholder="e.g. Distributed Systems" required></div>
+        <div class="form-group"><label>Domain</label><input type="text" name="domain"
+                placeholder="e.g. IoT, Machine Learning, Web Dev" required></div>
+        <div class="form-group"><label>Project Description</label><textarea name="description"
+                placeholder="Describe what your project does, the tech stack used, and how others can extend it..."
+                required></textarea></div>
+        <div class="form-group"><label>Project File (optional – zip/pdf/report)</label><input type="file" name="file"
+                accept=".pdf,.zip,.rar,.docx"></div>
+        <button type="submit" class="btn btn-primary btn-block">📤 Upload to Repository</button>
+    </form>
+</div>
+{% endblock %}

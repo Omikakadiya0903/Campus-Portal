@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}PYQs Portal{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>📄 PYQs Portal</h2>
+        <p>Browse, upload, and download previous year question papers</p>
+    </div>
+    <a href="{% url 'pyqs:upload' %}" class="btn btn-primary">📤 Upload Paper</a>
+</div>
+
+<div class="card mb-2">
+    <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+        <div class="form-group" style="margin:0; flex:1; min-width:150px;">
+            <label>Course</label>
+            <input type="text" name="course" value="{{ course_filter }}" placeholder="e.g. B.Tech CSE">
+        </div>
+        <div class="form-group" style="margin:0; flex:1; min-width:150px;">
+            <label>Subject</label>
+            <input type="text" name="subject" value="{{ subject_filter }}" placeholder="e.g. Data Structures">
+        </div>
+        <div class="form-group" style="margin:0;">
+            <label>Semester</label>
+            <select name="semester">
+                <option value="">All Semesters</option>
+                {% for sem in semesters %}
+                <option value="{{ sem.num }}" {% if sem.selected %}selected{% endif %}>Sem {{ sem.num }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">🔍 Filter</button>
+        <a href="{% url 'pyqs:list' %}" class="btn btn-secondary">Clear</a>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Course</th>
+                    <th>Semester</th>
+                    <th>Year</th>
+                    <th>Uploaded By</th>
+                    <th>Date</th>
+                    <th>Download</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for paper in papers %}
+                <tr>
+                    <td><strong>{{ paper.subject }}</strong></td>
+                    <td>{{ paper.course }}</td>
+                    <td><span class="tag">Sem {{ paper.semester }}</span></td>
+                    <td>{{ paper.year }}</td>
+                    <td>{{ paper.uploaded_by.username|default:"Anonymous" }}</td>
+                    <td style="font-size:0.8rem;">{{ paper.uploaded_at|date:"d M Y" }}</td>
+                    <td><a href="{{ paper.file.url }}" class="btn btn-primary btn-xs" download>⬇ Download</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-muted" style="text-align:center;">No question papers found. <a
+                            href="{% url 'pyqs:upload' %}" style="color:var(--accent-2);">Upload one!</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

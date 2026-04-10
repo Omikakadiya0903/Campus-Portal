@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>📋 My Booking History</h2>
+        <p>All your guest room booking requests</p>
+    </div>
+    <a href="{% url 'guestroom:availability' %}" class="btn btn-primary">+ New Booking</a>
+</div>
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Room</th>
+                    <th>Guest Name</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Status</th>
+                    <th>Requested On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td><strong>Room {{ b.room.room_number }}</strong></td>
+                    <td>{{ b.guest_name }}</td>
+                    <td>{{ b.check_in }}</td>
+                    <td>{{ b.check_out }}</td>
+                    <td><span
+                            class="badge {% if b.status == 'approved' %}badge-success{% elif b.status == 'rejected' %}badge-danger{% else %}badge-warning{% endif %}">{{
+                            b.status|capfirst }}</span></td>
+                    <td style="font-size:0.8rem;">{{ b.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-muted" style="text-align:center;">No bookings yet. <a
+                            href="{% url 'guestroom:availability' %}" style="color:var(--accent-2);">Make a booking</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Buggy Analytics{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>📊 Buggy Demand Analytics</h2>
+        <p>Peak travel hours and estimated buggy requirements</p>
+    </div>
+    <a href="{% url 'buggy:input' %}" class="btn btn-secondary">📅 My Timetable</a>
+</div>
+
+<div class="grid grid-3 mb-2">
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Students Contributing</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value">{{ max_demand }}</div>
+        <div class="stat-label">Peak Hour Demand</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🚗</div>
+        <div class="stat-value">{{ peak_hours|length }}</div>
+        <div class="stat-label">Peak Hours Identified</div>
+    </div>
+</div>
+
+<div class="card mb-2">
+    <div class="card-title">Hourly Demand Chart (7:00 – 19:00)</div>
+    <div class="bar-chart">
+        {% for h in hours_data %}
+        <div class="bar-col">
+            <div class="bar-val">{{ h.demand }}</div>
+            <div class="bar" style="height:{{ h.pct }}%;"></div>
+            <div class="bar-label">{{ h.hour }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mb-2">
+    <div class="card-title">📋 Hourly Demand Table</div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Hour</th>
+                    <th>Student Demand</th>
+                    <th>Buggies Estimated</th>
+                    <th>Load</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in hours_data %}
+                {% if h.demand > 0 %}
+                <tr>
+                    <td><strong>{{ h.hour }}</strong></td>
+                    <td>{{ h.demand }} students</td>
+                    <td>🚗 {{ h.buggies }} buggies</td>
+                    <td>
+                        <div class="progress-bar-wrap" style="width:120px;">
+                            <div class="progress-bar {% if h.pct > 75 %}danger{% elif h.pct > 50 %}warning{% endif %}"
+                                style="width:{{ h.pct }}%;"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-muted" style="text-align:center;">No timetable data yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if day_demand %}
+<div class="card">
+    <div class="card-title">📆 Day-wise Demand</div>
+    <div class="grid grid-3">
+        {% for d in day_demand %}
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value">{{ d.count }}</div>
+            <div class="stat-label">{{ d.day_of_week }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register – Campus Portal</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body {
+            margin: 0;
+        }
+
+        .auth-box {
+            max-width: 500px;
+        }
+    </style>
+</head>
+
+<body class="auth-body">
+    <div class="auth-box">
+        <div class="auth-logo"><span>🎓</span></div>
+        <h2>Create Account</h2>
+        <p class="subtitle">Join the Campus Portal</p>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" placeholder="First name" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" placeholder="Last name">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="your@institute.edu">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create a password" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role">
+                    <option value="student">Student</option>
+                    <option value="counsellor">Counsellor</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Student ID (if student)</label>
+                <input type="text" name="student_id" placeholder="e.g. STU2024001">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Create Account</button>
+        </form>
+
+        <p style="text-align:center; margin-top:20px; font-size:0.85rem; color:var(--text-secondary);">
+            Already have an account? <a href="{% url 'accounts:login' %}" style="color:var(--accent-2);">Sign in</a>
+        </p>
+    </div>
+</body>
+
+</html>

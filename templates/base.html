@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Campus Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h1>🎓 Campus Portal</h1>
+      <p>Unified Student Platform</p>
+    </div>
+
+    <nav>
+      <div class="sidebar-section">Main</div>
+      <a href="{% url 'accounts:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>
+        <span class="icon">🏠</span> Dashboard
+      </a>
+
+      <div class="sidebar-section">Academics</div>
+      <a href="{% url 'pyqs:list' %}" {% if 'pyqs' in request.path %}class="active"{% endif %}>
+        <span class="icon">📄</span> PYQs Portal
+      </a>
+      <a href="{% url 'helpgroup:list' %}" {% if 'helpgroup' in request.path %}class="active"{% endif %}>
+        <span class="icon">💬</span> Peer Learning
+      </a>
+      <a href="{% url 'projectext:list' %}" {% if 'projectext' in request.path %}class="active"{% endif %}>
+        <span class="icon">📦</span> Project Repository
+      </a>
+      <a href="{% url 'partnerfi:search' %}" {% if 'partnerfi' in request.path %}class="active"{% endif %}>
+        <span class="icon">🤝</span> Partner Finder
+      </a>
+      <a href="{% url 'attendance:dashboard' %}" {% if 'attendance' in request.path %}class="active"{% endif %}>
+        <span class="icon">✅</span> Attendance
+      </a>
+
+      <div class="sidebar-section">Campus Services</div>
+      <a href="{% url 'wellness:submit' %}" {% if 'wellness' in request.path %}class="active"{% endif %}>
+        <span class="icon">🧠</span> Wellness Centre
+      </a>
+      <a href="{% url 'canteen:list' %}" {% if 'canteen' in request.path %}class="active"{% endif %}>
+        <span class="icon">🍔</span> Canteen
+      </a>
+      <a href="{% url 'guestroom:availability' %}" {% if 'guestroom' in request.path %}class="active"{% endif %}>
+        <span class="icon">🏨</span> Guest Rooms
+      </a>
+      <a href="{% url 'buggy:input' %}" {% if 'buggy' in request.path %}class="active"{% endif %}>
+        <span class="icon">🚗</span> Buggy Analytics
+      </a>
+
+      <div class="sidebar-section">Help</div>
+      <a href="{% url 'chatbot:chat' %}" {% if 'chatbot' in request.path %}class="active"{% endif %}>
+        <span class="icon">🤖</span> Campus Assistant
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      {% if user.is_authenticated %}
+      <div class="user-info">
+        <div class="user-avatar">{{ user.first_name|first|default:user.username|first|upper }}</div>
+        <div class="user-detail">
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <span>{{ user.role }}</span>
+        </div>
+      </div>
+      <a href="{% url 'accounts:logout' %}" class="btn btn-secondary btn-sm btn-block mt-1">🚪 Logout</a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm btn-block">Login</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <main class="main-content">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

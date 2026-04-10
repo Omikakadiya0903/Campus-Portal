@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Guest Room Availability{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>🏨 Guest Room Booking</h2>
+        <p>Check real-time availability and submit booking requests</p>
+    </div>
+    <a href="{% url 'guestroom:my_bookings' %}" class="btn btn-secondary">📋 My Bookings</a>
+</div>
+
+<div class="card mb-2">
+    <div class="card-title">🔍 Check Availability</div>
+    <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+        <div class="form-group" style="margin:0; flex:1; min-width:160px;">
+            <label>Check-in Date</label>
+            <input type="date" name="check_in" value="{{ check_in }}">
+        </div>
+        <div class="form-group" style="margin:0; flex:1; min-width:160px;">
+            <label>Check-out Date</label>
+            <input type="date" name="check_out" value="{{ check_out }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Check Availability</button>
+        <a href="{% url 'guestroom:availability' %}" class="btn btn-secondary">Show All</a>
+    </form>
+</div>
+
+{% if check_in and check_out %}
+<div class="alert alert-info">Showing availability for <strong>{{ check_in }}</strong> to <strong>{{ check_out
+        }}</strong>. {{ available_rooms.count }} room(s) available.</div>
+{% endif %}
+
+<div class="grid grid-3">
+    {% for room in rooms %}
+    <div class="room-card">
+        <div class="flex-between mb-1">
+            <h4>🛏 Room {{ room.room_number }}</h4>
+            {% if check_in and check_out %}
+            {% if room in available_rooms %}
+            <span class="badge badge-success">Available</span>
+            {% else %}
+            <span class="badge badge-danger">Booked</span>
+            {% endif %}
+            {% else %}
+            <span class="badge badge-info">Room {{ room.capacity }} guests</span>
+            {% endif %}
+        </div>
+        <p>Capacity: <strong>{{ room.capacity }}</strong> person(s)</p>
+        {% if room.description %}<p class="mt-1">{{ room.description }}</p>{% endif %}
+        {% if room.amenities %}<p class="text-muted" style="font-size:0.78rem;">✨ {{ room.amenities }}</p>{% endif %}
+        <a href="{% url 'guestroom:book' room.pk %}" class="btn btn-primary btn-sm btn-block mt-1">Book This Room</a>
+    </div>
+    {% empty %}
+    <div class="card" style="text-align:center; padding:30px; grid-column:1/-1;">
+        <p class="text-muted">No guest rooms available yet. Contact the admin.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
