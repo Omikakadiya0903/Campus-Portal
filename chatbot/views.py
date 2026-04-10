@@ -17,7 +17,7 @@ CAMPUS_FAQ = {
     'partner': 'The Project Partner Finder helps you find students interested in the same project area. Post your interest or search by course.',
     'project': 'The Project Repository contains past student projects. You can browse, view, and build upon them.',
     'login': 'You can log in using your institutional username and password. Use the Login page at the home URL.',
-    'register': 'New users can click Register on the login page to create an account as a student, counsellor, or admin.',
+    'register': 'New users can click Register on the login page to create an account as a student, teacher, or admin.',
     'dashboard': 'After logging in, you are redirected to your dashboard which shows your personalised stats and quick actions.',
     'chatbot': 'I am the Campus Assistant! Ask me about any feature on this portal and I will guide you.',
     'hello': 'Hello! I am your Campus Assistant 🤖. How can I help you today?',

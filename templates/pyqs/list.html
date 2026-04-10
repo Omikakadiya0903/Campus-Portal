@@ -12,8 +12,16 @@
 <div class="card mb-2">
     <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
         <div class="form-group" style="margin:0; flex:1; min-width:150px;">
-            <label>Course</label>
-            <input type="text" name="course" value="{{ course_filter }}" placeholder="e.g. B.Tech CSE">
+            <label>Program</label>
+            <select name="program" id="filter-program-select">
+                <option value="">All Programs</option>
+                <option value="BTech" {% if program_filter == 'BTech' %}selected{% endif %}>B.Tech</option>
+                <option value="MTech" {% if program_filter == 'MTech' %}selected{% endif %}>M.Tech</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin:0; flex:1; min-width:150px;">
+            <label>Course ID</label>
+            <input type="text" name="course" value="{{ course_filter }}" placeholder="e.g. CS101">
         </div>
         <div class="form-group" style="margin:0; flex:1; min-width:150px;">
             <label>Subject</label>
@@ -21,7 +29,7 @@
         </div>
         <div class="form-group" style="margin:0;">
             <label>Semester</label>
-            <select name="semester">
+            <select name="semester" id="filter-semester-select">
                 <option value="">All Semesters</option>
                 {% for sem in semesters %}
                 <option value="{{ sem.num }}" {% if sem.selected %}selected{% endif %}>Sem {{ sem.num }}</option>
@@ -39,10 +47,10 @@
             <thead>
                 <tr>
                     <th>Subject</th>
-                    <th>Course</th>
+                    <th>Program</th>
+                    <th>Course ID</th>
                     <th>Semester</th>
                     <th>Year</th>
-                    <th>Uploaded By</th>
                     <th>Date</th>
                     <th>Download</th>
                 </tr>
@@ -51,12 +59,23 @@
                 {% for paper in papers %}
                 <tr>
                     <td><strong>{{ paper.subject }}</strong></td>
+                    <td><span class="badge badge-success">{{ paper.program }}</span></td>
                     <td>{{ paper.course }}</td>
                     <td><span class="tag">Sem {{ paper.semester }}</span></td>
                     <td>{{ paper.year }}</td>
-                    <td>{{ paper.uploaded_by.username|default:"Anonymous" }}</td>
                     <td style="font-size:0.8rem;">{{ paper.uploaded_at|date:"d M Y" }}</td>
-                    <td><a href="{{ paper.file.url }}" class="btn btn-primary btn-xs" download>⬇ Download</a></td>
+                    <td>
+                        <div style="display:flex; gap:5px; align-items:center;">
+                            <a href="{{ paper.file.url }}" class="btn btn-primary btn-xs" download>⬇ Download</a>
+                            {% if paper.uploaded_by == request.user or request.user.is_superuser %}
+                            <a href="{% url 'pyqs:edit' paper.pk %}" class="btn btn-secondary btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">Edit</a>
+                            <form method="post" action="{% url 'pyqs:delete' paper.pk %}" style="display:inline;" onsubmit="return confirm('Delete this question paper?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 0.7rem; background-color: var(--danger); border-color: var(--danger);">Delete</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
@@ -68,4 +87,32 @@
         </table>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Optional JS if the user wants to filter semesters dynamically in the search bar too
+        const progSelect = document.getElementById('filter-program-select');
+        const semSelect = document.getElementById('filter-semester-select');
+        
+        function limitSemesters() {
+            const prog = progSelect.value;
+            if (!prog) return; // do not limit if 'All Programs' is selected
+            const maxSem = prog === 'BTech' ? 8 : 4;
+            const options = semSelect.options;
+            for(let i=0; i<options.length; i++) {
+                if(options[i].value === "") continue;
+                const val = parseInt(options[i].value);
+                if(val > maxSem) {
+                    options[i].style.display = 'none';
+                    // if currently selected is hidden, clear it
+                    if (options[i].selected) semSelect.value = "";
+                } else {
+                    options[i].style.display = '';
+                }
+            }
+        }
+        progSelect.addEventListener('change', limitSemesters);
+        limitSemesters();
+    });
+</script>
 {% endblock %}

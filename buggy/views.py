@@ -21,8 +21,24 @@ def input_timetable(request):
     return render(request, 'buggy/input.html', {'entries': entries})
 
 @login_required
+def edit_entry(request, pk):
+    from django.shortcuts import get_object_or_404
+    entry = get_object_or_404(TimetableEntry, pk=pk, student=request.user)
+    if request.method == 'POST':
+        entry.course = request.POST.get('course')
+        entry.day_of_week = request.POST.get('day_of_week')
+        entry.start_time = request.POST.get('start_time')
+        entry.end_time = request.POST.get('end_time')
+        entry.location = request.POST.get('location', '')
+        entry.save()
+        messages.success(request, '✅ Timetable entry updated!')
+        return redirect('buggy:input')
+    return render(request, 'buggy/edit.html', {'entry': entry})
+
+@login_required
 def delete_entry(request, pk):
     TimetableEntry.objects.filter(pk=pk, student=request.user).delete()
+    messages.success(request, '✅ Timetable entry deleted.')
     return redirect('buggy:input')
 
 @login_required

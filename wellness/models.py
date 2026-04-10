@@ -6,7 +6,7 @@ class WellnessQuery(models.Model):
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='wellness_queries')
     description = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    counsellor_response = models.TextField(blank=True)
+    teacher_response = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -22,7 +22,7 @@ class CounsellingSession(models.Model):
     preferred_date = models.DateField()
     preferred_slot = models.CharField(max_length=20, choices=SLOT_CHOICES)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='requested')
-    counsellor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_sessions')
+    teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_sessions')
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

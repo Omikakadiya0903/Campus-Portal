@@ -25,9 +25,64 @@
         <div class="card-title">My Posted Interests</div>
         {% for i in my_interests %}
         <div class="discussion-item">
-            <span class="tag">{{ i.course }}</span>
+            <div class="flex-between">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="tag">{{ i.course }}</span>
+                    {% if i.is_closed %}
+                    <span class="badge badge-danger">Closed</span>
+                    {% else %}
+                    <span class="badge badge-success">Open</span>
+                    {% endif %}
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <form method="post" action="{% url 'partnerfi:toggle_status' i.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">{% if i.is_closed %}Re-Open{% else %}Mark Filled{% endif %}</button>
+                    </form>
+                    <a href="{% url 'partnerfi:edit' i.pk %}" class="btn btn-secondary btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">Edit</a>
+                    <form method="post" action="{% url 'partnerfi:delete' i.pk %}" style="display:inline;" onsubmit="return confirm('Delete interest?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 0.7rem; background-color: var(--danger); border-color: var(--danger);">Delete</button>
+                    </form>
+                </div>
+            </div>
             <p class="mt-1">{{ i.interest_description|truncatechars:120 }}</p>
             <p class="text-muted mt-1" style="font-size:0.75rem;">{{ i.created_at|date:"d M Y" }}</p>
+
+            {% if i.requests.exists %}
+            <div style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 10px;">
+                <h5 style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">Partner Requests</h5>
+                {% for req in i.requests.all %}
+                    <div style="background:var(--bg); border-radius:4px; padding:8px; margin-bottom:5px; font-size:0.85rem;" class="flex-between">
+                        <div>
+                            <strong>{{ req.sender.get_full_name|default:req.sender.username }}</strong>
+                            {% if req.status == 'pending' %}
+                            <span class="badge badge-warning" style="margin-left:5px;">Pending</span>
+                            {% elif req.status == 'accepted' %}
+                            <span class="badge badge-success" style="margin-left:5px;">Accepted</span>
+                            {% elif req.status == 'rejected' %}
+                            <span class="badge badge-danger" style="margin-left:5px;">Rejected</span>
+                            {% endif %}
+                        </div>
+
+                        {% if req.status == 'pending' %}
+                        <div style="display:flex; gap:5px;">
+                            <form method="post" action="{% url 'partnerfi:accept_request' req.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-xs">Accept</button>
+                            </form>
+                            <form method="post" action="{% url 'partnerfi:reject_request' req.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-xs">Decline</button>
+                            </form>
+                        </div>
+                        {% elif req.status == 'accepted' %}
+                        <a href="mailto:{{ req.sender.email }}" class="btn btn-secondary btn-xs">📧 Email</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
         </div>
         {% empty %}
         <p class="text-muted">You haven't posted any interests yet.</p>

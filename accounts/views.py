@@ -26,17 +26,35 @@ def login_view(request):
 
 def register_view(request):
     if request.method == 'POST':
+        import re
         username = request.POST.get('username')
         email = request.POST.get('email')
         first_name = request.POST.get('first_name')
         last_name = request.POST.get('last_name')
         password = request.POST.get('password')
+        confirm_password = request.POST.get('confirm_password')
         role = request.POST.get('role', 'student')
         student_id = request.POST.get('student_id', '')
 
         if CustomUser.objects.filter(username=username).exists():
             messages.error(request, 'Username already taken.')
             return redirect('accounts:register')
+
+        if password != confirm_password:
+            messages.error(request, 'Passwords do not match.')
+            return redirect('accounts:register')
+
+        if len(password) < 8 or not re.search(r'[A-Z]', password) or not re.search(r'[a-z]', password) or not re.search(r'\d', password):
+            messages.error(request, 'Password must be at least 8 characters, containing uppercase, lowercase, and a number.')
+            return redirect('accounts:register')
+
+        if role not in ['student', 'teacher']:
+            role = 'student'
+
+        if role == 'student':
+            if not re.match(r'^\d{2}[MBDmbd]\d{4}$', student_id):
+                messages.error(request, 'Invalid Student ID. Must be exactly 7 characters: 2 digits for year, M/B/D, and 4 digits (e.g., 24M0789).')
+                return redirect('accounts:register')
 
         user = CustomUser.objects.create_user(
             username=username, email=email, password=password,
@@ -66,7 +84,7 @@ def dashboard_view(request):
             ctx['attendance_pct'] = round((present / records.count()) * 100, 1)
         else:
             ctx['attendance_pct'] = None
-    elif request.user.role in ('counsellor', 'admin'):
+    elif request.user.role in ('teacher', 'admin'):
         ctx['total_queries'] = WellnessQuery.objects.count()
         ctx['pending_queries'] = WellnessQuery.objects.filter(status='pending').count()
         ctx['total_sessions'] = CounsellingSession.objects.count()

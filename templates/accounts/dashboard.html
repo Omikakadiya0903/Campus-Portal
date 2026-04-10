@@ -63,7 +63,37 @@
     </div>
 </div>
 
-{% else %}
+{% elif user.role == 'teacher' %}
+<div class="grid grid-4 mb-2">
+    <div class="stat-card">
+        <div class="stat-icon">🧠</div>
+        <div class="stat-value">{{ total_queries }}</div>
+        <div class="stat-label">Total Queries</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ pending_queries }}</div>
+        <div class="stat-label">Pending Queries</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ total_sessions }}</div>
+        <div class="stat-label">Sessions Booked</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Registered Students</div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-title">🩺 Teacher Actions</div>
+    <div class="grid grid-3">
+        <a href="{% url 'wellness:teacher_dashboard' %}" class="btn btn-primary">🧠 Wellness Dashboard</a>
+    </div>
+</div>
+
+{% elif user.role == 'admin' or user.is_superuser %}
 <div class="grid grid-4 mb-2">
     <div class="stat-card">
         <div class="stat-icon">🧠</div>
@@ -89,7 +119,7 @@
 <div class="card">
     <div class="card-title">🛠 Admin Quick Links</div>
     <div class="grid grid-3">
-        <a href="{% url 'wellness:counsellor_dashboard' %}" class="btn btn-primary">🧠 Wellness Dashboard</a>
+        <a href="{% url 'wellness:teacher_dashboard' %}" class="btn btn-primary">🧠 Wellness Dashboard</a>
         <a href="{% url 'guestroom:admin_dashboard' %}" class="btn btn-secondary">🏨 Guest Room Requests</a>
         <a href="/admin/" class="btn btn-secondary">⚙️ Django Admin</a>
     </div>

@@ -44,16 +44,22 @@
         {% for q in queries %}
         <div class="discussion-item">
             <div class="flex-between mb-1">
-                <span
-                    class="badge {% if q.status == 'resolved' %}badge-success{% elif q.status == 'in_review' %}badge-warning{% else %}badge-info{% endif %}">{{
-                    q.status|capfirst }}</span>
-                <span class="text-muted" style="font-size:0.75rem;">{{ q.created_at|date:"d M Y" }}</span>
+                <span class="badge {% if q.status == 'resolved' %}badge-success{% elif q.status == 'in_review' %}badge-warning{% else %}badge-info{% endif %}">{{ q.status|capfirst }}</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="text-muted" style="font-size:0.75rem;">{{ q.created_at|date:"d M Y" }}</span>
+                    {% if q.status == 'pending' %}
+                    <form method="post" action="{% url 'wellness:delete_query' q.pk %}" style="display:inline;" onsubmit="return confirm('Delete this wellness query?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 0.7rem; background-color: var(--danger); border-color: var(--danger);">Delete</button>
+                    </form>
+                    {% endif %}
+                </div>
             </div>
             <p>{{ q.description|truncatechars:120 }}</p>
-            {% if q.counsellor_response %}
+            {% if q.teacher_response %}
             <div class="reply-box mt-1">
-                <div class="reply-author">💬 Counsellor Response</div>
-                <p>{{ q.counsellor_response }}</p>
+                <div class="reply-author">💬 Teacher Response</div>
+                <p>{{ q.teacher_response }}</p>
             </div>
             {% endif %}
         </div>

@@ -33,3 +33,54 @@ def post_detail(request, pk):
         return redirect('helpgroup:detail', pk=pk)
     replies = post.replies.all().order_by('created_at')
     return render(request, 'helpgroup/detail.html', {'post': post, 'replies': replies})
+
+@login_required
+def edit_post(request, pk):
+    post = get_object_or_404(DiscussionPost, pk=pk)
+    if post.student != request.user and not request.user.is_superuser:
+        messages.error(request, 'You do not have permission to edit this post.')
+        return redirect('helpgroup:detail', pk=pk)
+    
+    if request.method == 'POST':
+        post.course = request.POST.get('course')
+        post.title = request.POST.get('title')
+        post.message = request.POST.get('message')
+        post.save()
+        messages.success(request, '✅ Post updated!')
+        return redirect('helpgroup:detail', pk=pk)
+    return render(request, 'helpgroup/edit_post.html', {'post': post})
+
+@login_required
+def delete_post(request, pk):
+    post = get_object_or_404(DiscussionPost, pk=pk)
+    if post.student == request.user or request.user.is_superuser:
+        post.delete()
+        messages.success(request, '✅ Post deleted.')
+    else:
+        messages.error(request, 'You do not have permission to delete this post.')
+    return redirect('helpgroup:list')
+
+@login_required
+def edit_reply(request, pk):
+    reply = get_object_or_404(Reply, pk=pk)
+    if reply.student != request.user and not request.user.is_superuser:
+        messages.error(request, 'You do not have permission to edit this reply.')
+        return redirect('helpgroup:detail', pk=reply.post.pk)
+    
+    if request.method == 'POST':
+        reply.message = request.POST.get('message')
+        reply.save()
+        messages.success(request, '✅ Reply updated!')
+        return redirect('helpgroup:detail', pk=reply.post.pk)
+    return render(request, 'helpgroup/edit_reply.html', {'reply': reply})
+
+@login_required
+def delete_reply(request, pk):
+    reply = get_object_or_404(Reply, pk=pk)
+    post_pk = reply.post.pk
+    if reply.student == request.user or request.user.is_superuser:
+        reply.delete()
+        messages.success(request, '✅ Reply deleted.')
+    else:
+        messages.error(request, 'You do not have permission to delete this reply.')
+    return redirect('helpgroup:detail', pk=post_pk)

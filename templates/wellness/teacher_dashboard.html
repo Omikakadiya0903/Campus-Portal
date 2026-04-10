@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
-{% block title %}Counsellor Dashboard{% endblock %}
+{% block title %}Teacher Dashboard{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h2>🧠 Counsellor Admin Dashboard</h2>
+    <h2>🧠 Teacher Admin Dashboard</h2>
     <p>Manage wellness queries and counselling session requests</p>
 </div>
 
@@ -59,8 +59,8 @@
                                 <option value="resolved" {% if q.status=='resolved' %}selected{% endif %}>Resolved
                                 </option>
                             </select>
-                            <textarea name="counsellor_response" placeholder="Response..." rows="2"
-                                style="width:100%;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:6px;padding:6px;font-size:0.8rem;font-family:Inter,sans-serif;resize:none;">{{ q.counsellor_response }}</textarea>
+                            <textarea name="teacher_response" placeholder="Response..." rows="2"
+                                style="width:100%;background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:6px;padding:6px;font-size:0.8rem;font-family:Inter,sans-serif;resize:none;">{{ q.teacher_response }}</textarea>
                             <button type="submit" class="btn btn-primary btn-xs mt-1">Save</button>
                         </form>
                     </td>

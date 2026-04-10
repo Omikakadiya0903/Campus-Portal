@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Add Guest Room{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h2>🏨 Add Guest Room</h2>
+        <p>Register a new room available for booking</p>
+    </div>
+    <a href="{% url 'guestroom:availability' %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card" style="max-width:600px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Room Number</label>
+            <input type="text" name="room_number" placeholder="e.g. 101A" required>
+        </div>
+        <div class="form-group">
+            <label>Capacity (Persons)</label>
+            <input type="number" name="capacity" min="1" value="2" required>
+        </div>
+        <div class="form-group">
+            <label>Amenities</label>
+            <input type="text" name="amenities" placeholder="e.g. AC, WiFi, TV">
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" placeholder="Any additional notes about the room..."></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block">Add Room</button>
+    </form>
+</div>
+{% endblock %}

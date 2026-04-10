@@ -40,7 +40,7 @@ def my_bookings(request):
 
 @login_required
 def admin_dashboard(request):
-    if request.user.role not in ('admin', 'counsellor'):
+    if request.user.role not in ('admin', 'teacher'):
         messages.error(request, 'Access denied.')
         return redirect('accounts:dashboard')
     bookings = Booking.objects.all().order_by('-created_at')
@@ -54,3 +54,44 @@ def admin_dashboard(request):
             messages.success(request, f'Booking {action}!')
         return redirect('guestroom:admin_dashboard')
     return render(request, 'guestroom/admin_dashboard.html', {'bookings': bookings})
+
+@login_required
+def cancel_booking(request, pk):
+    booking = get_object_or_404(Booking, pk=pk)
+    if booking.user == request.user and booking.status in ['pending', 'approved']:
+        booking.delete()
+        messages.success(request, '✅ Booking cancelled successfully.')
+    else:
+        messages.error(request, 'You cannot cancel this booking.')
+    return redirect('guestroom:my_bookings')
+
+@login_required
+def add_room(request):
+    if request.user.role not in ('admin', 'teacher'):
+        messages.error(request, 'Access denied.')
+        return redirect('accounts:dashboard')
+    
+    if request.method == 'POST':
+        room_number = request.POST.get('room_number')
+        capacity = request.POST.get('capacity')
+        description = request.POST.get('description')
+        amenities = request.POST.get('amenities')
+        GuestRoom.objects.create(
+            room_number=room_number, capacity=capacity, 
+            description=description, amenities=amenities
+        )
+        messages.success(request, f'✅ Room {room_number} added to the system!')
+        return redirect('guestroom:availability')
+    return render(request, 'guestroom/add_room.html')
+
+@login_required
+def delete_room(request, pk):
+    if request.user.role not in ('admin', 'teacher'):
+        messages.error(request, 'Access denied.')
+        return redirect('accounts:dashboard')
+        
+    room = get_object_or_404(GuestRoom, pk=pk)
+    room_num = room.room_number
+    room.delete()
+    messages.success(request, f'✅ Room {room_num} deleted.')
+    return redirect('guestroom:availability')

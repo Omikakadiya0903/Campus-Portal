@@ -7,33 +7,61 @@ from .models import Project
 def upload_project(request):
     if request.method == 'POST':
         title = request.POST.get('title')
-        subject = request.POST.get('subject')
         domain = request.POST.get('domain')
         description = request.POST.get('description')
+        github_link = request.POST.get('github_link')
         file = request.FILES.get('file')
-        Project.objects.create(title=title, subject=subject, domain=domain,
-            description=description, file=file, uploaded_by=request.user)
+        report_pdf = request.FILES.get('report_pdf')
+        Project.objects.create(title=title, domain=domain, github_link=github_link,
+            description=description, file=file, report_pdf=report_pdf, uploaded_by=request.user)
         messages.success(request, '✅ Project uploaded successfully!')
         return redirect('projectext:list')
     return render(request, 'projectext/upload.html')
 
 @login_required
 def project_list(request):
-    subject_filter = request.GET.get('subject', '')
     domain_filter = request.GET.get('domain', '')
     qs = Project.objects.all().order_by('-uploaded_at')
-    if subject_filter:
-        qs = qs.filter(subject__icontains=subject_filter)
     if domain_filter:
         qs = qs.filter(domain__icontains=domain_filter)
-    subjects = Project.objects.values_list('subject', flat=True).distinct()
     domains = Project.objects.values_list('domain', flat=True).distinct()
     return render(request, 'projectext/list.html', {
-        'projects': qs, 'subjects': subjects, 'domains': domains,
-        'subject_filter': subject_filter, 'domain_filter': domain_filter,
+        'projects': qs, 'domains': domains,
+        'domain_filter': domain_filter,
     })
 
 @login_required
 def project_detail(request, pk):
     project = get_object_or_404(Project, pk=pk)
     return render(request, 'projectext/detail.html', {'project': project})
+
+@login_required
+def edit_project(request, pk):
+    project = get_object_or_404(Project, pk=pk)
+    if project.uploaded_by != request.user and not request.user.is_superuser:
+        messages.error(request, 'Permission denied.')
+        return redirect('projectext:detail', pk=pk)
+    
+    if request.method == 'POST':
+        project.title = request.POST.get('title')
+        project.domain = request.POST.get('domain')
+        project.description = request.POST.get('description')
+        project.github_link = request.POST.get('github_link')
+        if request.FILES.get('file'):
+            project.file = request.FILES.get('file')
+        if request.FILES.get('report_pdf'):
+            project.report_pdf = request.FILES.get('report_pdf')
+        project.save()
+        messages.success(request, '✅ Project updated!')
+        return redirect('projectext:detail', pk=pk)
+    return render(request, 'projectext/edit.html', {'project': project})
+
+@login_required
+def delete_project(request, pk):
+    project = get_object_or_404(Project, pk=pk)
+    if project.uploaded_by == request.user or request.user.is_superuser:
+        project.delete()
+        messages.success(request, '✅ Project deleted.')
+    else:
+        messages.error(request, 'Permission denied.')
+    return redirect('projectext:list')

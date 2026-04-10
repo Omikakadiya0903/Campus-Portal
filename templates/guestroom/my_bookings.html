@@ -31,7 +31,15 @@
                     <td><span
                             class="badge {% if b.status == 'approved' %}badge-success{% elif b.status == 'rejected' %}badge-danger{% else %}badge-warning{% endif %}">{{
                             b.status|capfirst }}</span></td>
-                    <td style="font-size:0.8rem;">{{ b.created_at|date:"d M Y" }}</td>
+                    <td style="font-size:0.8rem;">
+                        {{ b.created_at|date:"d M Y" }}
+                        {% if b.status == 'pending' or b.status == 'approved' %}
+                        <form method="post" action="{% url 'guestroom:cancel_booking' b.pk %}" style="display:inline; margin-left:8px;" onsubmit="return confirm('Cancel this booking?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 0.7rem; background-color: var(--danger); border-color: var(--danger);">Cancel</button>
+                        </form>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>

@@ -11,10 +11,7 @@
 
 <div class="card mb-2">
     <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
-        <div class="form-group" style="margin:0; flex:1; min-width:150px;">
-            <label>Subject</label>
-            <input type="text" name="subject" value="{{ subject_filter }}" placeholder="e.g. Machine Learning">
-        </div>
+
         <div class="form-group" style="margin:0; flex:1; min-width:150px;">
             <label>Domain</label>
             <input type="text" name="domain" value="{{ domain_filter }}" placeholder="e.g. Web Development, AI">
@@ -31,16 +28,20 @@
         <div style="font-size:1.8rem; margin-bottom:8px;">📦</div>
         <h3>{{ project.title }}</h3>
         <div style="margin-bottom:8px;">
-            <span class="tag">{{ project.subject }}</span>
-            <span class="tag" style="margin-left:4px; background:rgba(56,189,248,0.12); color:var(--accent-3);">{{
-                project.domain }}</span>
+            <span class="tag" style="margin-left:4px; background:rgba(56,189,248,0.12); color:var(--accent-3);">{{ project.domain }}</span>
         </div>
         <p>{{ project.description|truncatechars:100 }}</p>
-        <p class="text-muted" style="font-size:0.75rem;">By {{
-            project.uploaded_by.get_full_name|default:project.uploaded_by.username|default:"Anonymous" }} · {{
-            project.uploaded_at|date:"d M Y" }}</p>
-        <a href="{% url 'projectext:detail' project.pk %}" class="btn btn-primary btn-sm btn-block mt-1">View
-            Details</a>
+        <p class="text-muted" style="font-size:0.75rem;">By {{ project.uploaded_by.get_full_name|default:project.uploaded_by.username|default:"Anonymous" }} · {{ project.uploaded_at|date:"d M Y" }}</p>
+        <div style="display:flex; gap:5px; margin-top:10px;">
+            <a href="{% url 'projectext:detail' project.pk %}" class="btn btn-primary btn-xs" style="flex:1;">View Details</a>
+            {% if project.uploaded_by == request.user or request.user.is_superuser %}
+            <a href="{% url 'projectext:edit' project.pk %}" class="btn btn-secondary btn-xs">Edit</a>
+            <form method="post" action="{% url 'projectext:delete' project.pk %}" style="display:inline;" onsubmit="return confirm('Delete project?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-xs" style="background-color: var(--danger); border-color: var(--danger); padding: 4px 8px;">✕</button>
+            </form>
+            {% endif %}
+        </div>
     </div>
     {% endfor %}
 </div>

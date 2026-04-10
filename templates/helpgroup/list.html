@@ -24,12 +24,10 @@
         <span class="tag">{{ post.course }}</span>
         <span class="text-muted" style="font-size:0.75rem;">{{ post.created_at|date:"d M Y, H:i" }}</span>
     </div>
-    <h4><a href="{% url 'helpgroup:detail' post.pk %}" style="color:var(--text-primary); text-decoration:none;">{{
-            post.title }}</a></h4>
+    <h4><a href="{% url 'helpgroup:detail' post.pk %}" style="color:var(--text-primary); text-decoration:none;">{{ post.title }}</a></h4>
     <p class="mt-1">{{ post.message|truncatechars:140 }}</p>
     <div class="flex-between mt-1">
-        <span class="text-muted" style="font-size:0.78rem;">by {{
-            post.student.get_full_name|default:post.student.username }}</span>
+        <span class="text-muted" style="font-size:0.78rem;">by {{ post.student.get_full_name|default:post.student.username }}</span>
         <div class="flex-center gap-1">
             <span class="badge badge-info">{{ post.replies.count }} replies</span>
             <a href="{% url 'helpgroup:detail' post.pk %}" class="btn btn-secondary btn-xs">View →</a>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Edit Timetable Entry{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>✏️ Edit Timetable Entry</h2>
+</div>
+<div class="card" style="max-width:500px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group"><label>Course Name</label>
+            <input type="text" name="course" value="{{ entry.course }}" required>
+        </div>
+        <div class="form-group">
+            <label>Day of Week</label>
+            <select name="day_of_week" required>
+                <option value="Mon" {% if entry.day_of_week == 'Mon' %}selected{% endif %}>Monday</option>
+                <option value="Tue" {% if entry.day_of_week == 'Tue' %}selected{% endif %}>Tuesday</option>
+                <option value="Wed" {% if entry.day_of_week == 'Wed' %}selected{% endif %}>Wednesday</option>
+                <option value="Thu" {% if entry.day_of_week == 'Thu' %}selected{% endif %}>Thursday</option>
+                <option value="Fri" {% if entry.day_of_week == 'Fri' %}selected{% endif %}>Friday</option>
+                <option value="Sat" {% if entry.day_of_week == 'Sat' %}selected{% endif %}>Saturday</option>
+            </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Start Time</label><input type="time" name="start_time" value="{{ entry.start_time|time:'H:i' }}" required></div>
+            <div class="form-group"><label>End Time</label><input type="time" name="end_time" value="{{ entry.end_time|time:'H:i' }}" required></div>
+        </div>
+        <div class="form-group"><label>Location (optional)</label>
+            <input type="text" name="location" value="{{ entry.location }}">
+        </div>
+        <div class="flex-between mt-1">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{% url 'buggy:input' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

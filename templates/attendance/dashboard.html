@@ -13,18 +13,23 @@
 {% for stat in course_stats %}
 <div class="card mb-2">
     <div class="flex-between mb-1">
-        <div>
-            <strong style="font-size:1rem;">{{ stat.course }}</strong>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <strong style="font-size:1.1rem;">{{ stat.course }}</strong>
             {% if stat.low %}
-            <span class="badge badge-danger" style="margin-left:8px;">⚠ Low Attendance</span>
+            <span class="badge badge-danger" style="margin-left:4px;">⚠ Low Attendance</span>
             {% endif %}
+            <div style="display:flex; gap:5px; margin-left: 8px;">
+                <a href="{% url 'attendance:edit_course' stat.course %}" class="btn btn-secondary btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">Edit</a>
+                <form method="post" action="{% url 'attendance:delete_course' stat.course %}" style="display:inline;" onsubmit="return confirm('Delete this entire course and all related records?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 0.7rem; background-color: var(--danger); border-color: var(--danger);">Delete</button>
+                </form>
+            </div>
         </div>
-        <span
-            style="font-size:1.8rem; font-weight:700; color:{% if stat.pct >= 75 %}var(--success){% elif stat.pct >= 60 %}var(--warning){% else %}var(--danger){% endif %}">{{
-            stat.pct }}%</span>
+        <span style="font-size:1.8rem; font-weight:700; color:{% if stat.pct >= 75 %}var(--success){% elif stat.pct >= 60 %}var(--warning){% else %}var(--danger){% endif %}">{{ stat.pct }}%</span>
     </div>
     <div class="progress-bar-wrap mb-1">
-        <div class="progress-bar {% if stat.pct < 75 %}{% if stat.pct < 60 %}danger{% else %}warning{% endif %}{% endif %}"
+        <div class="progress-bar {% if stat.pct >= 75 %}success{% elif stat.pct < 60 %}danger{% else %}warning{% endif %}"
             style="width:{{ stat.pct }}%;"></div>
     </div>
     <div style="display:flex; gap:20px; font-size:0.82rem; color:var(--text-secondary);">

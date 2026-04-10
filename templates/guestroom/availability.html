@@ -6,7 +6,12 @@
         <h2>🏨 Guest Room Booking</h2>
         <p>Check real-time availability and submit booking requests</p>
     </div>
-    <a href="{% url 'guestroom:my_bookings' %}" class="btn btn-secondary">📋 My Bookings</a>
+    <div style="display:flex; gap:10px;">
+        {% if request.user.role == 'admin' or request.user.role == 'teacher' %}
+        <a href="{% url 'guestroom:add_room' %}" class="btn btn-primary">+ Add Room</a>
+        {% endif %}
+        <a href="{% url 'guestroom:my_bookings' %}" class="btn btn-secondary">📋 My Bookings</a>
+    </div>
 </div>
 
 <div class="card mb-2">
@@ -26,15 +31,22 @@
 </div>
 
 {% if check_in and check_out %}
-<div class="alert alert-info">Showing availability for <strong>{{ check_in }}</strong> to <strong>{{ check_out
-        }}</strong>. {{ available_rooms.count }} room(s) available.</div>
+<div class="alert alert-info">Showing availability for <strong>{{ check_in }}</strong> to <strong>{{ check_out }}</strong>. {{ available_rooms.count }} room(s) available.</div>
 {% endif %}
 
 <div class="grid grid-3">
     {% for room in rooms %}
     <div class="room-card">
         <div class="flex-between mb-1">
-            <h4>🛏 Room {{ room.room_number }}</h4>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <h4>🛏 Room {{ room.room_number }}</h4>
+                {% if request.user.role == 'admin' or request.user.role == 'teacher' %}
+                <form method="post" action="{% url 'guestroom:delete_room' room.pk %}" style="display:inline;" onsubmit="return confirm('Delete this room?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 0.7rem; background-color: var(--danger); border-color: var(--danger);">Delete</button>
+                </form>
+                {% endif %}
+            </div>
             {% if check_in and check_out %}
             {% if room in available_rooms %}
             <span class="badge badge-success">Available</span>

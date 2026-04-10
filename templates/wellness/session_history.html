@@ -28,11 +28,20 @@
                     <td><strong>#{{ forloop.counter }}</strong></td>
                     <td>{{ s.preferred_date }}</td>
                     <td><span class="tag">{{ s.preferred_slot }}</span></td>
-                    <td><span
-                            class="badge {% if s.status == 'completed' %}badge-success{% elif s.status == 'confirmed' %}badge-info{% elif s.status == 'cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{
-                            s.status|capfirst }}</span></td>
+                    <td><span class="badge {% if s.status == 'completed' %}badge-success{% elif s.status == 'confirmed' %}badge-info{% elif s.status == 'cancelled' %}badge-danger{% else %}badge-warning{% endif %}">{{ s.status|capfirst }}</span></td>
                     <td>{{ s.query.description|truncatechars:60|default:"—" }}</td>
-                    <td style="font-size:0.8rem;">{{ s.created_at|date:"d M Y" }}</td>
+                    <td style="font-size:0.8rem;">
+                        {{ s.created_at|date:"d M Y" }}
+                        {% if s.status == 'requested' or s.status == 'confirmed' %}
+                        <div style="display:inline-flex; gap:5px; margin-left:8px;">
+                            <a href="{% url 'wellness:edit_session' s.pk %}" class="btn btn-secondary btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">Edit</a>
+                            <form method="post" action="{% url 'wellness:cancel_session' s.pk %}" style="display:inline;" onsubmit="return confirm('Cancel this session?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 0.7rem; background-color: var(--danger); border-color: var(--danger);">Cancel</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>

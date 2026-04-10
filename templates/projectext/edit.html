@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Edit Project{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>✏️ Edit Project</h2>
+</div>
+<div class="card" style="max-width:600px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Project Title</label>
+            <input type="text" name="title" value="{{ project.title }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Domain</label>
+            <input type="text" name="domain" value="{{ project.domain }}" required>
+        </div>
+        <div class="form-group">
+            <label>Project Description</label>
+            <textarea name="description" rows="6" required>{{ project.description }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>GitHub Repository Link</label>
+            <input type="url" name="github_link" value="{{ project.github_link|default:'' }}">
+        </div>
+        <div class="form-group">
+            <label>Project Zip File (Optional replacement)</label>
+            <input type="file" name="file" accept=".zip,.rar">
+            {% if project.file %}
+            <small style="display:block; margin-top:4px;">Current file: <a href="{{ project.file.url }}" target="_blank">{{ project.file.name }}</a></small>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label>Project Report PDF (Optional replacement)</label>
+            <input type="file" name="report_pdf" accept=".pdf">
+            {% if project.report_pdf %}
+            <small style="display:block; margin-top:4px;">Current report: <a href="{{ project.report_pdf.url }}" target="_blank">{{ project.report_pdf.name }}</a></small>
+            {% endif %}
+        </div>
+        <div class="flex-between mt-1">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{% url 'projectext:detail' project.pk %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

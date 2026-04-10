@@ -58,7 +58,12 @@
                         <td><span class="tag">{{ e.day_of_week }}</span></td>
                         <td style="font-size:0.82rem;">{{ e.start_time|time:"H:i" }}–{{ e.end_time|time:"H:i" }}</td>
                         <td class="text-muted">{{ e.location|default:"—" }}</td>
-                        <td><a href="{% url 'buggy:delete' e.pk %}" class="btn btn-danger btn-xs">✕</a></td>
+                        <td>
+                            <div style="display:flex; gap:5px; align-items:center;">
+                                <a href="{% url 'buggy:edit' e.pk %}" class="btn btn-secondary btn-xs" style="padding: 2px 6px; font-size: 0.7rem;">✎</a>
+                                <a href="{% url 'buggy:delete' e.pk %}" class="btn btn-danger btn-xs" style="background-color: var(--danger); border-color: var(--danger);" onclick="return confirm('Delete this entry?');">✕</a>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>

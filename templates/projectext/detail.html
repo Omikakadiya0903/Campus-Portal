@@ -5,12 +5,19 @@
     <div>
         <h2>📦 {{ project.title }}</h2>
         <div style="margin-top:6px;">
-            <span class="tag">{{ project.subject }}</span>
-            <span class="tag" style="margin-left:6px; background:rgba(56,189,248,0.12); color:var(--accent-3);">{{
-                project.domain }}</span>
+            <span class="tag" style="margin-left:6px; background:rgba(56,189,248,0.12); color:var(--accent-3);">{{ project.domain }}</span>
         </div>
     </div>
-    <a href="{% url 'projectext:list' %}" class="btn btn-secondary">← Back to Repository</a>
+    <div style="display:flex; gap:10px; align-items:center;">
+        {% if project.uploaded_by == request.user or request.user.is_superuser %}
+        <a href="{% url 'projectext:edit' project.pk %}" class="btn btn-secondary btn-xs">Edit</a>
+        <form method="post" action="{% url 'projectext:delete' project.pk %}" style="display:inline;" onsubmit="return confirm('Delete project?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-xs" style="background-color: var(--danger); border-color: var(--danger);">Delete</button>
+        </form>
+        {% endif %}
+        <a href="{% url 'projectext:list' %}" class="btn btn-secondary">← Back to Repository</a>
+    </div>
 </div>
 
 <div class="grid grid-2">
@@ -21,17 +28,22 @@
     <div class="card">
         <div class="card-title">ℹ️ Project Info</div>
         <div style="display:flex; flex-direction:column; gap:12px; font-size:0.88rem;">
-            <div><span class="text-muted">Subject:</span> <strong>{{ project.subject }}</strong></div>
             <div><span class="text-muted">Domain:</span> <strong>{{ project.domain }}</strong></div>
-            <div><span class="text-muted">Uploaded By:</span> <strong>{{
-                    project.uploaded_by.get_full_name|default:project.uploaded_by.username|default:"Anonymous"
-                    }}</strong></div>
+            {% if project.github_link %}
+            <div><span class="text-muted">GitHub:</span> <strong><a href="{{ project.github_link }}" target="_blank" style="color:var(--accent-2);">{{ project.github_link }}</a></strong></div>
+            {% endif %}
+            <div><span class="text-muted">Uploaded By:</span> <strong>{{ project.uploaded_by.get_full_name|default:project.uploaded_by.username|default:"Anonymous" }}</strong></div>
             <div><span class="text-muted">Date:</span> <strong>{{ project.uploaded_at|date:"d M Y" }}</strong></div>
         </div>
-        {% if project.file %}
+        <div style="display:flex; flex-direction:column; gap:8px;">
+            {% if project.file %}
+            <a href="{{ project.file.url }}" class="btn btn-primary btn-block" download>⬇ Download Project Files</a>
+            {% endif %}
+            {% if project.report_pdf %}
+            <a href="{{ project.report_pdf.url }}" class="btn btn-secondary btn-block" download style="color:var(--text-primary);">⬇ Download Report PDF</a>
+            {% endif %}
+        </div>
         <hr class="divider">
-        <a href="{{ project.file.url }}" class="btn btn-primary btn-block" download>⬇ Download Project Files</a>
-        {% endif %}
         <a href="{% url 'projectext:upload' %}" class="btn btn-secondary btn-sm btn-block mt-1">📤 Upload Your
             Extension</a>
     </div>

@@ -388,6 +388,7 @@ tr:hover td { background: rgba(108,99,255,0.04); }
   transition: width 0.5s ease;
 }
 
+.progress-bar.success { background: var(--success); }
 .progress-bar.danger { background: var(--danger); }
 .progress-bar.warning { background: var(--warning); }
 
