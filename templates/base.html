@@ -48,9 +48,14 @@
       <a href="{% url 'canteen:list' %}" {% if 'canteen' in request.path %}class="active"{% endif %}>
         <span class="icon">🍔</span> Canteen
       </a>
-      <a href="{% url 'guestroom:availability' %}" {% if 'guestroom' in request.path %}class="active"{% endif %}>
+      <a href="{% url 'guestroom:availability' %}" {% if 'guestroom' in request.path and 'guestroom/admin' not in request.path %}class="active"{% endif %}>
         <span class="icon">🏨</span> Guest Rooms
       </a>
+      {% if user.role == 'teacher' or user.role == 'admin' %}
+      <a href="{% url 'guestroom:admin_dashboard' %}" {% if 'guestroom/admin' in request.path %}class="active"{% endif %}>
+        <span class="icon">🔑</span> Room Approvals
+      </a>
+      {% endif %}
       <a href="{% url 'buggy:input' %}" {% if 'buggy' in request.path %}class="active"{% endif %}>
         <span class="icon">🚗</span> Buggy Analytics
       </a>

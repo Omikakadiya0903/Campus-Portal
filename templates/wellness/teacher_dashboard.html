@@ -53,10 +53,10 @@
                             <input type="hidden" name="query_id" value="{{ q.pk }}">
                             <select name="status"
                                 style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:6px;padding:4px 8px;font-size:0.8rem;margin-bottom:4px;display:block;">
-                                <option value="pending" {% if q.status=='pending' %}selected{% endif %}>Pending</option>
-                                <option value="in_review" {% if q.status=='in_review' %}selected{% endif %}>In Review
+                                <option value="pending" {% if q.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="in_review" {% if q.status == 'in_review' %}selected{% endif %}>In Review
                                 </option>
-                                <option value="resolved" {% if q.status=='resolved' %}selected{% endif %}>Resolved
+                                <option value="resolved" {% if q.status == 'resolved' %}selected{% endif %}>Resolved
                                 </option>
                             </select>
                             <textarea name="teacher_response" placeholder="Response..." rows="2"

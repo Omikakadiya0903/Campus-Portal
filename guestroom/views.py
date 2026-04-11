@@ -11,7 +11,7 @@ def availability(request):
     available_rooms = rooms
     if check_in and check_out:
         booked_ids = Booking.objects.filter(
-            status='approved', check_in__lt=check_out, check_out__gt=check_in
+            status__in=['approved', 'pending'], check_in__lt=check_out, check_out__gt=check_in
         ).values_list('room_id', flat=True)
         available_rooms = rooms.exclude(pk__in=booked_ids)
     return render(request, 'guestroom/availability.html', {
